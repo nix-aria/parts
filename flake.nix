@@ -46,6 +46,7 @@
       systems = [ ];
       flake = {
         inherit lib flakeModules;
+        import = import ./import.nix;
         modules.flake = flakeModules;
       };
     };
