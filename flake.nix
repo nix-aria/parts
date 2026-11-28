@@ -1,54 +1,49 @@
 {
-  description = "Flake basics described using the module system";
-
-  inputs = {
-    nixpkgs-lib.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-  };
-
-  outputs = inputs@{ nixpkgs-lib, ... }:
-    let
-      lib = import ./lib.nix {
-        inherit (nixpkgs-lib) lib;
-        inherit builtinModules extraModules;
-        # Extra info for version check message
-        revInfo =
-          if nixpkgs-lib?rev
-          then " (nixpkgs-lib.rev: ${nixpkgs-lib.rev})"
-          else "";
-      };
-      builtinModules = {
-        apps = ./modules/apps.nix;
-        checks = ./modules/checks.nix;
-        devShells = ./modules/devShells.nix;
-        flake = ./modules/flake.nix;
-        formatter = ./modules/formatter.nix;
-        legacyPackages = ./modules/legacyPackages.nix;
-        moduleWithSystem = ./modules/moduleWithSystem.nix;
-        nixosConfigurations = ./modules/nixosConfigurations.nix;
-        nixosModules = ./modules/nixosModules.nix;
-        nixpkgs = ./modules/nixpkgs.nix;
-        overlays = ./modules/overlays.nix;
-        packages = ./modules/packages.nix;
-        perSystem = ./modules/perSystem.nix;
-        transposition = ./modules/transposition.nix;
-        withSystem = ./modules/withSystem.nix;
-      };
-      extraModules = {
-        easyOverlay = ./extras/easyOverlay.nix;
-        flakeModules = ./extras/flakeModules.nix;
-        modules = ./extras/modules.nix;
-        bundlers = ./extras/bundlers.nix;
-        touchup = ./extras/touchup.nix;
-      };
-      flakeModules = builtinModules // extraModules;
-    in
-    lib.mkFlake { inherit inputs; } {
-      systems = [ ];
-      flake = {
-        inherit lib flakeModules;
-        import = import ./import.nix;
-        modules.flake = flakeModules;
-      };
+    inputs = {
+        nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     };
 
+    outputs = inputs@{ nixpkgs, ... }:
+    let
+        lib = import ./lib.nix {
+            inherit (nixpkgs) lib;
+            inherit builtinModules;
+        };
+
+        builtinModules = {
+            apps = ./modules/apps.nix;
+            checks = ./modules/checks.nix;
+            devShells = ./modules/devShells.nix;
+            flake = ./modules/flake.nix;
+            formatter = ./modules/formatter.nix;
+            legacyPackages = ./modules/legacyPackages.nix;
+            moduleWithSystem = ./modules/moduleWithSystem.nix;
+            nixosConfigurations = ./modules/nixosConfigurations.nix;
+            nixosModules = ./modules/nixosModules.nix;
+            nixpkgs = ./modules/nixpkgs.nix;
+            overlays = ./modules/overlays.nix;
+            packages = ./modules/packages.nix;
+            perSystem = ./modules/perSystem.nix;
+            transposition = ./modules/transposition.nix;
+            withSystem = ./modules/withSystem.nix;
+        };
+
+        extraModules = {
+            easyOverlay = ./extras/easyOverlay.nix;
+            flakeModules = ./extras/flakeModules.nix;
+            modules = ./extras/modules.nix;
+            bundlers = ./extras/bundlers.nix;
+            touchup = ./extras/touchup.nix;
+        };
+
+        flakeModules = builtinModules // extraModules;
+    in
+    lib.mkFlake { inherit inputs; } {
+        systems = [ ];
+        flake = {
+            inherit lib flakeModules;
+            import = import ./import.nix;
+            modules.flake = flakeModules;
+        };
+    };
 }

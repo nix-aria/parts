@@ -1,31 +1,19 @@
-{ lib
-, builtinModules
-, extraModules
-  # Optionally a string with extra version info to be included in the error message
-  # in case is lib is out of date. Empty or starts with space.
-, revInfo ? ""
-}:
+{ lib, builtinModules }:
 let
-  inherit (lib)
-    mkOption
-    mkOptionType
-    defaultFunctor
-    isAttrs
-    isFunction
-    showOption
-    throwIf
-    types
-    warnIf
-    getAttrFromPath
-    setAttrByPath
-    attrByPath
-    optionalAttrs
+    inherit (lib)
+        mkOption
+        showOption
+        throwIf
+        types
+        warnIf
+        getAttrFromPath
+        setAttrByPath
+        attrByPath
+        optionalAttrs
     ;
-  inherit (lib.modules)
-    mkAliasAndWrapDefsWithPriority;
-  inherit (lib.types)
-    path
-    submoduleWith
+
+    inherit (lib.modules)
+        mkAliasAndWrapDefsWithPriority
     ;
 
   # Polyfill isFlake until Nix with https://github.com/NixOS/nix/pull/7207 is common
@@ -34,63 +22,7 @@ let
     then maybeFlake._type == "flake"
     else maybeFlake ? inputs && maybeFlake ? outputs && maybeFlake ? sourceInfo;
 
-  /**
-    Deprecated for any use except type-merging into `perSystem`.
-    Use `lib.types.deferredModuleWith` instead, and add `apply = m: [ m ];` if needed.
-
-    The deferredModule type was pioneered in flake-parts for the `perSystem` option.
-    The Nixpkgs version has an improved merge function that returns a single module,
-    whereas this version returns a list. The flake-parts version was not updated to
-    match this improvement in Nixpkgs.
-
-    # History
-
-    This predates `lib.types.deferredModuleWith`, added in Nixpkgs 22.11
-    (https://github.com/NixOS/nixpkgs/pull/163617).
-    Documented as deprecated in flake-parts in January 2026.
-  */
-  deferredModuleWith =
-    attrs@{ staticModules ? [ ] }: mkOptionType {
-      name = "deferredModule";
-      description = "module";
-      check = x: isAttrs x || isFunction x || path.check x;
-      merge = loc: defs: staticModules ++ map (def: lib.setDefaultModuleLocation "${def.file}, via option ${showOption loc}" def.value) defs;
-      inherit (submoduleWith { modules = staticModules; })
-        getSubOptions
-        getSubModules;
-      substSubModules = m: deferredModuleWith (attrs // {
-        staticModules = m;
-      });
-      functor = defaultFunctor "deferredModuleWith" // {
-        type = deferredModuleWith;
-        payload = {
-          inherit staticModules;
-        };
-        binOp = lhs: rhs: {
-          staticModules = lhs.staticModules ++ rhs.staticModules;
-        };
-      };
-    };
-
-  # Internal: preserves legacy list-merge behavior for perSystem type-merging.
-  mkLegacyDeferredModuleType =
-    module:
-    deferredModuleWith {
-      staticModules = [ module ];
-    };
-
-  errorExample = ''
-    For example:
-
-        outputs = inputs@{ flake-parts, ... }:
-          flake-parts.lib.mkFlake { inherit inputs; } { /* module */ };
-
-    To avoid an infinite recursion, *DO NOT* pass `self.inputs` and
-    *DO NOT* pass `inherit (self) inputs`, but pass the output function
-    arguments as `inputs` like above.
-  '';
-
-  flake-parts-lib = rec {
+  flake-parts-lib = {
     evalFlakeModule =
       args@
       { inputs ? self.inputs
@@ -100,8 +32,6 @@ let
       , self ? inputs.self or (throw ''
           When invoking flake-parts, you must pass all the flake output arguments,
           and not just `self.inputs`.
-
-          ${errorExample}
         '')
       , moduleLocation ? self.outPath + "/flake.nix"
       }:
@@ -123,8 +53,6 @@ let
       throwIf
         (!args?self && !args?inputs) ''
         When invoking flake-parts, you must pass in the flake output arguments.
-
-        ${errorExample}
       ''
         warnIf
         (!args?inputs) ''
@@ -132,7 +60,7 @@ let
         arguments in the `inputs` parameter. If you only pass `self`, it's not
         possible to use the `inputs` module argument in the module `imports`.
 
-        Please pass the output function arguments. ${errorExample}
+        Please pass the output function arguments.
       ''
 
         (module:
@@ -164,65 +92,13 @@ let
       eval.config.processedFlake;
 
     /**
-      Deprecated. Declare options directly, e.g. `options.foo.bar = mkOption { ... }`,
-      provided that `foo` is already declared as a submodule option.
-
-      In flake-parts, `flake` is declared as a submodule option by the core modules,
-      so `options.flake.<name>` declarations work directly.
-
-      This function wraps option declarations in a submodule, allowing them to
-      be merged into an existing submodule option. For example, if `foo` is
-      already declared as a submodule option, using
-      `options.foo = mkSubmoduleOptions { bar = mkOption {...}; }` would add
-      `bar` to the `foo` submodule.
-
-      # History
-
-      This was a workaround for https://github.com/NixOS/nixpkgs/issues/146882,
-      fixed in Nixpkgs 22.05 by https://github.com/NixOS/nixpkgs/pull/156533.
-      With the fix, declaring `options.foo.bar` directly works when `foo` is
-      already a submodule option. Documented as deprecated in flake-parts in January 2026.
+    Given a module, construct an option declaration suitable for merging into the core `perSystem` module.
     */
-    mkSubmoduleOptions =
-      options:
-      mkOption {
-        type = types.submoduleWith {
-          modules = [{ inherit options; }];
-        };
-      };
-
-    /**
-      Deprecated. Use mkPerSystemType/mkPerSystemOption for `perSystem` type-merging, or
-      use Nixpkgs `types.deferredModule` directly, noting the lack of list wrapping;
-      see `deferredModuleWith` docs.
-    */
-    mkDeferredModuleType = mkLegacyDeferredModuleType;
-
-    /**
-      Given a module, construct an option type suitable for type-merging into `perSystem`'s type.
-    */
-    mkPerSystemType = mkLegacyDeferredModuleType;
-
-    /**
-      Deprecated. Use mkPerSystemOption for `perSystem` type-merging, or
-      use `mkOption` and Nixpkgs `types.deferredModule` directly, noting the
-      lack of list wrapping; see `deferredModuleWith` docs.
-    */
-    mkDeferredModuleOption =
+    mkPerSystemOption =
       module:
       mkOption {
         type = flake-parts-lib.mkPerSystemType module;
       };
-
-    /**
-      Given a module, construct an option declaration suitable for merging into the core `perSystem` module.
-    */
-    mkPerSystemOption = mkDeferredModuleOption;
-
-    # Polyfill https://github.com/NixOS/nixpkgs/pull/344216
-    # Nixpkgs master 2024-12-09, Nixpkgs 25.05
-    attrsWith = types.attrsWith or ({ elemType, lazy ? false, placeholder ? "name" }:
-      if lazy then types.attrsOf elemType else types.lazyAttrsOf elemType);
 
     # Helper function for defining a per-system option that
     # gets transposed by the usual flake system logic to a
@@ -232,7 +108,7 @@ let
 
       options = {
         flake.${name} = mkOption {
-          type = attrsWith {
+          type = types.attrsWith {
             elemType = option.type;
             lazy = true;
             placeholder = "system";
@@ -286,35 +162,6 @@ let
     inherit (import ./lib/memoize/memoize.nix {
       inherit lib;
     }) memoizeStr;
-
-    /**
-      `importAndPublish name module` returns a module that both imports the `module`, and exposes it as flake attribute `modules.flake.${name}`.
-
-      This also imports the optional [`modules`](https://flake.parts/options/flake-parts-modules.html) module to support that.
-    */
-    importAndPublish = name: module: { lib, ... }: {
-      _class = "flake";
-      imports = [
-        module
-        extraModules.modules
-      ];
-      flake.modules.flake.${name} = module;
-    };
   };
-
-  # A best effort, lenient estimate. Please use a recent nixpkgs lib if you
-  # override it at all.
-  minVersion = "23.05pre-git";
-
 in
-
-if builtins.compareVersions lib.version minVersion < 0
-then
-  abort ''
-    The nixpkgs-lib dependency of flake-parts was overridden but is too old.
-    The minimum supported version of nixpkgs-lib is ${minVersion},
-    but the actual version is ${lib.version}${revInfo}.
-  ''
-else
-
-  flake-parts-lib
+flake-parts-lib
