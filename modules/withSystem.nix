@@ -1,37 +1,23 @@
-{ lib, flake-parts-lib, getSystem, ... }:
-let
-  inherit (lib)
-    mkOption
-    types
-    ;
-  inherit (flake-parts-lib)
-    mkPerSystemOption
-    ;
-in
-{
-  options = {
-    perSystem = mkPerSystemOption ({ config, options, specialArgs, ... }: {
-      _file = ./withSystem.nix;
-      options = {
-        allModuleArgs = mkOption {
-          type = types.lazyAttrsOf (types.raw or types.unspecified);
-          internal = true;
-          readOnly = true;
-          description = "Internal option that exposes _module.args, for use by withSystem.";
-        };
-      };
-      config = {
-        allModuleArgs = config._module.args // specialArgs // { inherit config options; };
-      };
-    });
-  };
-
-  config = {
-    _module.args = {
-      withSystem =
-        system: f:
-        f
-          (getSystem system).allModuleArgs;
+{ lib, flake-parts-lib, getSystem, ... }: {
+    options = {
+        perSystem = flake-parts-lib.mkPerSystemOption ({ config, options, specialArgs, ... }: {
+            _file = ./withSystem.nix;
+            options = {
+                allModuleArgs = lib.mkOption {
+                    type = lib.types.lazyAttrsOf (lib.types.raw or lib.types.unspecified);
+                    internal = true;
+                    readOnly = true;
+                };
+            };
+            config = {
+                allModuleArgs = config._module.args // specialArgs // { inherit config options; };
+            };
+        });
     };
-  };
+
+    config = {
+        _module.args = {
+            withSystem = system: f: f(getSystem system).allModuleArgs;
+        };
+    };
 }

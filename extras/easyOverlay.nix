@@ -1,4 +1,4 @@
-toplevel@{ lib, flake-parts-lib, getSystemIgnoreWarning, ... }:
+toplevel@{ lib, flake-parts-lib, getSystem, ... }:
 let
   inherit (flake-parts-lib)
     mkPerSystemOption;
@@ -8,7 +8,7 @@ let
 in
 {
   options = {
-    perSystem = mkPerSystemOption ({ config, extendModules, pkgs, ... }: {
+    perSystem = mkPerSystemOption ({ extendModules, pkgs, ... }: {
       _file = ./easyOverlay.nix;
       options = {
         extendModules = mkOption {
@@ -50,7 +50,7 @@ in
               throw "Could not determine the `hostPlatform` of Nixpkgs. Was this overlay loaded as a Nixpkgs overlay, or was it loaded into something else?"
             )
           );
-        perSys = (getSystemIgnoreWarning system).extendModules {
+        perSys = (getSystem system).extendModules {
           modules = [
             {
               _file = "flake-parts#flakeModules.easyOverlay/overlay-overrides";

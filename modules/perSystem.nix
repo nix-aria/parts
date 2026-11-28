@@ -59,14 +59,6 @@ let
         }
     '';
 
-  /**
-    We primarily use `systems` to help memoize the per system context, but that
-    doesn't extend to arbitrary `system`s.
-    For that, we use the slightly less efficient, but perfectly acceptable
-    `memoizeStr` function.
-   */
-  otherMemoizedSystems = flake-parts-lib.memoizeStr config.perSystem;
-
 in
 {
   options = {
@@ -87,7 +79,7 @@ in
 
         This is used for [`inputs'`](../module-arguments.html#inputs) and [`self'`](../module-arguments.html#self).
 
-        The attributes returned by the `perInput` function definitions are merged into a single namespace (per input), 
+        The attributes returned by the `perInput` function definitions are merged into a single namespace (per input),
         so each module should return an attribute set with usually only one or two predictable attribute names. Otherwise,
         the `inputs'` namespace gets polluted.
       '';
@@ -100,7 +92,7 @@ in
 
         Modules defined here have access to the suboptions and [some convenient module arguments](../module-arguments.html).
       '';
-      type = mkPerSystemType ({ config, system, ... }: {
+      type = mkPerSystemType ({ system, ... }: {
         _file = ./perSystem.nix;
         config = {
           _module.args.inputs' =
@@ -129,7 +121,7 @@ in
       });
       apply = modules: system:
         (lib.evalModules {
-          inherit modules;
+          modules = [ modules ];
           prefix = [ "perSystem" system ];
           specialArgs = {
             inherit system;
@@ -147,13 +139,6 @@ in
 
   config = {
     allSystems = genAttrs config.systems config.perSystem;
-    _module.args.getSystem = system: config.allSystems.${system} or (otherMemoizedSystems system);
-
-    # The warning is there for a reason. Only use this in situations where the
-    # performance cost has already been incurred, such as in `flakeModules.easyOverlay`,
-    # where we run in the context of an overlay, and the performance cost of the
-    # extra `pkgs` makes the cost of running `perSystem` probably negligible.
-    _module.args.getSystemIgnoreWarning = system: config.allSystems.${system} or (config.perSystem system);
+    _module.args.getSystem = system: config.allSystems.${system} or (config.perSystem system);
   };
-
 }

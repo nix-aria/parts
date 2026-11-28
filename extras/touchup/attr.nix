@@ -1,20 +1,8 @@
-{ lib, ... }:
-let
-  inherit (lib)
-    mkOption
-    types
-    ;
-in
-{
-  imports = [ ./attrs.nix ];
-  options = {
-    enable = mkOption {
-      type = types.bool;
-      default = true;
-      description = "Whether to include the attribute in the output.";
+{ lib, ... }: {
+    imports = [ ./attrs.nix ];
+    options.enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
     };
-  };
-  config = {
-    _module.args.docsVisible = "shallow";
-  };
+    config._module.args.docsVisible = "shallow";
 }

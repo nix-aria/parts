@@ -1,7 +1,5 @@
 {
-    inputs = {
-        nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    };
+    inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
     outputs = inputs@{ nixpkgs, ... }:
     let
@@ -15,7 +13,6 @@
             checks = ./modules/checks.nix;
             devShells = ./modules/devShells.nix;
             flake = ./modules/flake.nix;
-            formatter = ./modules/formatter.nix;
             legacyPackages = ./modules/legacyPackages.nix;
             moduleWithSystem = ./modules/moduleWithSystem.nix;
             nixosConfigurations = ./modules/nixosConfigurations.nix;
