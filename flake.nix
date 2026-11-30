@@ -39,6 +39,11 @@
             inherit lib flakeModules;
             import = import ./import.nix;
 
+            mkAnyOption = { default }: lib.mkOption {
+                type = lib.types.lazyAttrsOf lib.types.raw;
+                default = default;
+            };
+
             mkModulesOption = { default }: lib.mkOption {
                 type = lib.types.lazyAttrsOf lib.types.deferredModule;
                 default = default;
