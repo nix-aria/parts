@@ -45,12 +45,12 @@
             in {
                 any = nlib.mkOption {
                     type = nlib.types.lazyAttrsOf nlib.types.raw;
-                    default = {};
+                    default = nlib.mkDefault {};
                 };
 
                 modules = nlib.mkOption {
                     type = nlib.types.lazyAttrsOf nlib.types.deferredModule;
-                    default = {};
+                    default = nlib.mkDefault {};
                 };
             };
 
