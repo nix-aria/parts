@@ -43,7 +43,7 @@
             opts = let
                 nlib = nixpkgs.lib;
             in {
-                any = nlib.lib.mkOption {
+                any = nlib.mkOption {
                     type = nlib.types.lazyAttrsOf nlib.types.raw;
                     default = {};
                 };
