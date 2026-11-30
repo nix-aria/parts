@@ -40,14 +40,16 @@
             inherit lib flakeModules;
             import = import ./import.nix;
 
-            opts = {
-                any = nixpkgs.lib.mkOption {
-                    type = lib.types.lazyAttrsOf lib.types.raw;
+            opts = let
+                nlib = nixpkgs.lib;
+            in {
+                any = nlib.lib.mkOption {
+                    type = nlib.types.lazyAttrsOf nlib.types.raw;
                     default = {};
                 };
 
-                modules = nixpkgs.lib.mkOption {
-                    type = lib.types.lazyAttrsOf lib.types.deferredModule;
+                modules = nlib.mkOption {
+                    type = nlib.types.lazyAttrsOf nlib.types.deferredModule;
                     default = {};
                 };
             };
