@@ -9,7 +9,6 @@
         };
 
         builtinModules = {
-            apps = ./modules/apps.nix;
             checks = ./modules/checks.nix;
             devShells = ./modules/devShells.nix;
             flake = ./modules/flake.nix;
