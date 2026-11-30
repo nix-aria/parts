@@ -76,14 +76,6 @@ let
             config.transposition.${name} = { };
         };
 
-        mkSubmoduleOptions = options: lib.mkOption {
-            type = lib.types.submoduleWith {
-                modules = [
-                    { inherit options; }
-                ];
-            };
-        };
-
         mkAliasOptionModule = from: to: { config, options, ... }:
         let
             fromOpt = getAttrFromPath from options;
