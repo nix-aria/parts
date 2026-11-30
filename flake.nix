@@ -41,17 +41,17 @@
             import = import ./import.nix;
 
             opts = let
-                nlib = nixpkgs.lib;
+                inherit (nixpkgs.lib) mkOption types;
             in {
-                any = nlib.mkOption {
-                    type = nlib.types.lazyAttrsOf nlib.types.raw;
-                    default = nlib.mkDefault {};
-                };
+                any = args: mkOption ({
+                    type = types.lazyAttrsOf types.raw;
+                    default = {};
+                } // args);
 
-                modules = nlib.mkOption {
-                    type = nlib.types.lazyAttrsOf nlib.types.deferredModule;
-                    default = nlib.mkDefault {};
-                };
+                modules = args: mkOption ({
+                    type = types.lazyAttrsOf types.deferredModule;
+                    default = {};
+                } // args);
             };
 
             modules.flake = flakeModules;
