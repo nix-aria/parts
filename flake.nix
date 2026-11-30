@@ -40,7 +40,7 @@
             inherit lib flakeModules;
             import = import ./import.nix;
 
-            options = {
+            opts = {
                 any = nixpkgs.lib.mkOption {
                     type = lib.types.lazyAttrsOf lib.types.raw;
                     default = {};
