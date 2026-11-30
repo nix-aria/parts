@@ -78,8 +78,9 @@ let
 
         mkSubmoduleOptions = options: lib.mkOption {
             type = lib.types.submoduleWith {
-                shorthandOnlyDefinesConfig = false;
-                modules = [{ inherit options; }];
+                modules = [
+                    { inherit options; }
+                ];
             };
         };
 
