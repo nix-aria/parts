@@ -1,15 +1,15 @@
-{ lib, ... }: {
-    opts = let
-        inherit (lib) mkOption types;
-    in {
-        any = args: mkOption ({
-            type = types.lazyAttrsOf types.raw;
-            default = {};
-        } // args);
+{ lib, ... }: let
+    inherit (lib) mkOption types;
+in {
+    inherit mkOption types;
 
-        modules = args: mkOption ({
-            type = types.lazyAttrsOf types.deferredModule;
-            default = {};
-        } // args);
-    };
+    any = args: mkOption ({
+        type = types.lazyAttrsOf types.raw;
+        default = {};
+    } // args);
+
+    modules = args: mkOption ({
+        type = types.lazyAttrsOf types.deferredModule;
+        default = {};
+    } // args);
 }

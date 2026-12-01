@@ -47,6 +47,10 @@ let
         in
         eval.config.processedFlake;
 
+        mkSubmoduleOption = option: lib.mkOption {
+
+        };
+
         mkPerSystemType = module: types.deferredModuleWith {
             staticModules = [ module ];
         };
