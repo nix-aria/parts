@@ -21,7 +21,7 @@
         builtins.concatLists (builtins.attrValues (builtins.mapAttrs (generator_name: generator: (
             map (name: {
                 name = name + generator_name;
-                value = generator types."${name}";
+                value = generator types-to-generate."${name}";
             }) (builtins.attrNames types-to-generate) )
         ) generators))
     )) // {
