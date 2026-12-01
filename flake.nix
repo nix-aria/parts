@@ -30,6 +30,7 @@
             modules = ./extras/modules.nix;
             bundlers = ./extras/bundlers.nix;
             touchup = ./extras/touchup.nix;
+            opts = ./extras/opts.nix;
         };
 
         flakeModules = builtinModules // extraModules;
@@ -39,21 +40,6 @@
         flake = {
             inherit lib flakeModules;
             import = import ./import.nix;
-
-            opts = let
-                inherit (nixpkgs.lib) mkOption types;
-            in {
-                any = args: mkOption ({
-                    type = types.lazyAttrsOf types.raw;
-                    default = {};
-                } // args);
-
-                modules = args: mkOption ({
-                    type = types.lazyAttrsOf types.deferredModule;
-                    default = {};
-                } // args);
-            };
-
             modules.flake = flakeModules;
         };
     };
