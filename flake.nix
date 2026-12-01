@@ -15,7 +15,7 @@
             legacyPackages = ./modules/legacyPackages.nix;
             moduleWithSystem = ./modules/moduleWithSystem.nix;
             nixosConfigurations = ./modules/nixosConfigurations.nix;
-            nixosModules = ./modules/nixosModules.nix;
+            defaultModules = ./modules/defaultModules.nix;
             nixpkgs = ./modules/nixpkgs.nix;
             overlays = ./modules/overlays.nix;
             packages = ./modules/packages.nix;
