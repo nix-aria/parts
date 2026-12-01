@@ -22,6 +22,7 @@
             perSystem = ./modules/perSystem.nix;
             transposition = ./modules/transposition.nix;
             withSystem = ./modules/withSystem.nix;
+            opts = ./modules/opts.nix;
         };
 
         extraModules = {
@@ -30,7 +31,6 @@
             modules = ./extras/modules.nix;
             bundlers = ./extras/bundlers.nix;
             touchup = ./extras/touchup.nix;
-            opts = ./extras/opts.nix;
         };
 
         flakeModules = builtinModules // extraModules;
