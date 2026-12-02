@@ -6,7 +6,7 @@
 in {
     options.flake = {
         lib = lib.mkOption {
-            type = lib.types.types.lazyAttrsOf lib.types.raw;
+            type = lib.types.lazyAttrsOf lib.types.raw;
             default = { };
         };
 
