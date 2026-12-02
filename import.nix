@@ -29,9 +29,9 @@ let
     in
     builtins.concatMap collect names;
 in {
-    asList = path: map import (walk path);
+    list = path: map import (walk path);
 
-    asSet = path: builtins.listToAttrs (
+    set = path: builtins.listToAttrs (
         map (file: let
             name = baseNameOf file;
         in {

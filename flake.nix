@@ -10,9 +10,8 @@
             inherit builtinModules;
         };
 
-        builtinModules = importlib.asSet ./modules;
-        extraModules = importlib.asSet ./extras;
-
+        builtinModules = importlib.set ./modules;
+        extraModules = importlib.set ./extras;
         flakeModules = builtinModules // extraModules;
     in
     lib.mkFlake { inherit inputs; } {
