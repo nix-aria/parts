@@ -22,7 +22,6 @@
             perSystem = ./modules/perSystem.nix;
             transposition = ./modules/transposition.nix;
             withSystem = ./modules/withSystem.nix;
-            opts = ./modules/opts.nix;
         };
 
         extraModules = {
