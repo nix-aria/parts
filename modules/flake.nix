@@ -1,8 +1,8 @@
 { config, lib, options, ... }: let
-    inherit (lib) types;
+    inherit (lib) mkOption types;
 in {
     options = {
-        flake = lib.mkOption {
+        flake = mkOption {
             type = types.submoduleWith {
                 modules = [ { freeformType = types.lazyAttrsOf (types.unique
                     { message = ''
@@ -17,7 +17,7 @@ in {
                 types.raw); } ];
             };
         };
-        processedFlake = lib.mkOption {
+        processedFlake = mkOption {
             type = types.raw;
             readOnly = true;
             apply =
