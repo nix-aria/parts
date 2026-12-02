@@ -1,4 +1,3 @@
-path:
 let
     inherit (builtins) stringLength substring;
 
@@ -11,13 +10,11 @@ let
             len = stringLength str;
         in len >= n && substring (len - n) n str == suffix;
 
-    walk = dir:
-    let
+    walk = dir: let
         entries = builtins.readDir dir;
         names = builtins.attrNames entries;
 
-        collect = name:
-        let
+        collect = name: let
             type = entries.${name};
             full = dir + "/${name}";
         in
@@ -31,5 +28,15 @@ let
             [ ];
     in
     builtins.concatMap collect names;
-in
-map import (walk path)
+in {
+    asList = path: map import (walk path);
+
+    asSet = path: builtins.listToAttrs (
+        map (file: let
+            name = baseNameOf file;
+        in {
+            name = substring 0 (stringLength name - 4) name;
+            value = import file;
+        }) (walk path)
+    );
+}
