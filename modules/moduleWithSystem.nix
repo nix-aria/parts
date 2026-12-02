@@ -1,7 +1,6 @@
 { withSystem, ... }: {
     config._module.args = {
-        moduleWithSystem = module: { config, ... }:
-        let
+        moduleWithSystem = module: { config, ... }: let
             system = config._module.args.system or
                 config._module.args.pkgs.stdenv.hostPlatform.system or
                 (throw "moduleWithSystem: Could not determine the configuration's system parameter for this module system application.");
@@ -11,9 +10,7 @@
             lazyArgsPerParameter = f: builtins.mapAttrs
             (k: v: allArgs.${k} or (throw "moduleWithSystem: module argument `${k}` does not exist."))
             (builtins.functionArgs f);
-
-        in
-        {
+        in {
             imports = [ (module (lazyArgsPerParameter module)) ];
         };
     };

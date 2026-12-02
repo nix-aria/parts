@@ -1,5 +1,4 @@
-{ lib, moduleLocation, ... }:
-let
+{ lib, moduleLocation, ... }: let
     inherit (lib.strings) escapeNixIdentifier;
 
     addInfo = class: moduleName:
@@ -11,8 +10,7 @@ let
             _file = "${toString moduleLocation}#modules.${escapeNixIdentifier class}.${escapeNixIdentifier moduleName}";
             imports = [ module ];
         };
-in
-{
+in {
     options.flake.modules = lib.mkOption {
         type = lib.types.lazyAttrsOf (lib.types.lazyAttrsOf lib.types.deferredModule);
         apply = lib.mapAttrs (k: lib.mapAttrs (addInfo k));

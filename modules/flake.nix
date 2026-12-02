@@ -1,8 +1,6 @@
-{ config, lib, options, ... }:
-let
-  inherit (lib) types;
-in
-{
+{ config, lib, options, ... }: let
+    inherit (lib) types;
+in {
     options = {
         flake = lib.mkOption {
             type = types.submoduleWith {

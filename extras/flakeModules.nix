@@ -1,5 +1,4 @@
-{ lib, flake-parts-lib, moduleLocation, ... }:
-let
+{ lib, flake-parts-lib, moduleLocation, ... }: let
     flakeModulesOption = lib.mkOption {
         type = lib.types.lazyAttrsOf lib.types.deferredModule;
         default = { };
@@ -10,8 +9,7 @@ let
             _class = "flake";
         });
     };
-in
-{
+in {
     imports = [ ./modules.nix ];
     options = {
         flake = lib.mkOption {
