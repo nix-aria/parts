@@ -1,42 +1,123 @@
 let
-    inherit (builtins) stringLength substring;
+    inherit (builtins)
+        stringLength
+        substring
+        replaceStrings
+        readDir
+        attrNames
+        concatMap
+        foldl'
+        hasAttr;
 
     hasPrefix = prefix: str:
-        let n = stringLength prefix;
-        in substring 0 n str == prefix;
+        substring 0 (stringLength prefix) str == prefix;
 
-    hasSuffix = suffix: str:
-        let n = stringLength suffix;
-            len = stringLength str;
-        in len >= n && substring (len - n) n str == suffix;
+    hasSuffix = suffix: str: let
+        n = stringLength suffix;
+        len = stringLength str;
+    in
+        len >= n && substring (len - n) n str == suffix;
 
-    walk = dir: let
-        entries = builtins.readDir dir;
-        names = builtins.attrNames entries;
+    contains = substr: str:
+        substr == "" ||
+        replaceStrings [ substr ] [ "" ] str != str;
+
+    traverse = dir: filter: handlers: let
+        entries = readDir dir;
 
         collect = name: let
             type = entries.${name};
-            full = dir + "/${name}";
-        in
-        if hasPrefix "_" name then
-            [ ]
-        else if type == "directory" then
-            walk full
-        else if type == "regular" && hasSuffix ".nix" name && name != "default.nix" then
-            [ full ]
-        else
-            [ ];
-    in
-    builtins.concatMap collect names;
-in {
-    list = path: map import (walk path);
+            path = {
+                inherit name type;
+                directory = dir;
+                full = dir + "/${name}";
 
-    set = path: builtins.listToAttrs (
-        map (file: let
-            name = baseNameOf file;
-        in {
-            name = substring 0 (stringLength name - 4) name;
-            value = import file;
-        }) (walk path)
-    );
-}
+                isDirectory = type == "directory";
+                isFile = type == "regular";
+                isSymlink = type == "symlink";
+            };
+        in
+            if !(filter path) then
+                [ ]
+            else if path.isDirectory then
+                [ (handlers.directory path (
+                    traverse path.full filter handlers
+                )) ]
+            else if path.isFile then
+                [ (handlers.file path) ]
+            else
+                [ ];
+    in
+        handlers.combine dir (concatMap collect (attrNames entries));
+
+    nixFilter = filter: path:
+        filter path
+        && (
+            path.isDirectory
+            || (path.isFile && hasSuffix ".nix" path.name)
+        );
+
+    defaultFilter = path:
+        !(hasPrefix "_" path.name)
+        && path.name != "default.nix";
+
+    # ---------------------------------------- #
+
+    walk = dir: filter:
+        traverse dir (nixFilter filter) {
+            directory = _: children: children;
+            file = path: [ path.full ];
+            combine = _: builtins.concatLists;
+        };
+
+    list = path: filter:
+        map import (walk path filter);
+
+    set = dir: filter:
+        traverse dir (nixFilter filter) {
+            directory = path: children: {
+                inherit (path) name;
+                value = children;
+            };
+
+            file = path: {
+                name = substring 0 (stringLength path.name - 4) path.name;
+                value = import path.full;
+            };
+
+            combine = dir: foldl' (acc: entry:
+                if hasAttr entry.name acc then
+                    throw "import: duplicate attribute '${entry.name}' in '${toString dir}'"
+                else
+                    acc // { ${entry.name} = entry.value; }
+            ) { };
+        };
+
+    # ---------------------------------------- #
+
+    mkLoader = args @ { filter, useDefaultFilter }: let
+        effectiveFilter = path:
+            (!useDefaultFilter || defaultFilter path)
+            && filter path;
+    in {
+        __functor = _: overrides: mkLoader (args // overrides);
+
+        lib = {
+            inherit defaultFilter;
+            inherit hasPrefix hasSuffix contains;
+            inherit traverse;
+            raw = { inherit walk list set; };
+        };
+
+        config = args;
+        filter = effectiveFilter;
+
+        walk = dir: walk dir effectiveFilter;
+        list = dir: list dir effectiveFilter;
+        set = dir: set dir effectiveFilter;
+    };
+in
+    mkLoader {
+        filter = _: true;
+        useDefaultFilter = true;
+    }
