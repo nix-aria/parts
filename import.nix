@@ -100,7 +100,7 @@ let
     # ---------------------------------------- #
 
     mkLoader = args @ { filter, useDefaultFilter }: let
-        override = args.override or {};
+        override = args.override or (_: _);
 
         effectiveFilter = path:
             (!useDefaultFilter || defaultFilter path)
