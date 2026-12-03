@@ -10,8 +10,10 @@ in {
             default = { };
         };
 
-        osModules = option;
         nixosModules = option;
         homeModules = option;
+        flakeModules = option;
     };
+
+    config.flake.lib.moduleOption = option;
 }
