@@ -23,32 +23,35 @@ let
         replaceStrings [ substr ] [ "" ] str != str;
 
     traverse = dir: filter: handlers: let
-        entries = readDir dir;
+        go = dir: depth: let
+            entries = readDir dir;
 
-        collect = name: let
-            type = entries.${name};
-            path = {
-                inherit name type;
-                directory = dir;
-                full = dir + "/${name}";
+            collect = name: let
+                type = entries.${name};
+                path = {
+                    inherit name type depth;
+                    directory = dir;
+                    full = dir + "/${name}";
 
-                isDirectory = type == "directory";
-                isFile = type == "regular";
-                isSymlink = type == "symlink";
-            };
+                    isDirectory = type == "directory";
+                    isFile = type == "regular";
+                    isSymlink = type == "symlink";
+                };
+            in
+                if !(filter path) then
+                    [ ]
+                else if path.isDirectory then
+                    [ (handlers.directory path (
+                        go path.full (depth + 1)
+                    )) ]
+                else if path.isFile then
+                    [ (handlers.file path) ]
+                else
+                    [ ];
         in
-            if !(filter path) then
-                [ ]
-            else if path.isDirectory then
-                [ (handlers.directory path (
-                    traverse path.full filter handlers
-                )) ]
-            else if path.isFile then
-                [ (handlers.file path) ]
-            else
-                [ ];
+            handlers.combine dir (concatMap collect (attrNames entries));
     in
-        handlers.combine dir (concatMap collect (attrNames entries));
+        go dir 1;
 
     nixFilter = filter: path:
         filter path
