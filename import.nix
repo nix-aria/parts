@@ -64,6 +64,8 @@ let
         !(hasPrefix "_" path.name)
         && path.name != "default.nix";
 
+    call = args: funcs: map (funcs args) funcs;
+
     # ---------------------------------------- #
 
     walk = dir: filter:
@@ -108,14 +110,14 @@ let
         lib = {
             inherit defaultFilter;
             inherit hasPrefix hasSuffix contains;
-            inherit traverse;
-            raw = { inherit walk list set; };
+            inherit walk traverse;
+            inherit call;
+            raw = { inherit list set; };
         };
 
         config = args;
         filter = effectiveFilter;
 
-        walk = dir: walk dir effectiveFilter;
         list = dir: list dir effectiveFilter;
         set = dir: set dir effectiveFilter;
     };
