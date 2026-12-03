@@ -99,7 +99,7 @@ let
 
     # ---------------------------------------- #
 
-    mkLoader = args @ { filter, useDefaultFilter }: let
+    mkLoader = args @ { filter, useDefaultFilter, override }: let
         effectiveFilter = path:
             (!useDefaultFilter || defaultFilter path)
             && filter path;
@@ -124,7 +124,7 @@ let
 
         callSet = args: dir:
             mapAttrs (_: m: m args) (set dir effectiveFilter);
-    };
+    } // override;
 in
     mkLoader {
         filter = _: true;
