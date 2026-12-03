@@ -9,16 +9,21 @@ let
         foldl'
         hasAttr;
 
-    hasPrefix = prefix: str:
+    hasPrefix = prefix: value: let
+        str = toString value;
+    in
         substring 0 (stringLength prefix) str == prefix;
 
-    hasSuffix = suffix: str: let
+    hasSuffix = suffix: value: let
+        str = toString value;
         n = stringLength suffix;
         len = stringLength str;
     in
         len >= n && substring (len - n) n str == suffix;
 
-    contains = substr: str:
+    contains = substr: value: let
+        str = toString value;
+    in
         substr == "" ||
         replaceStrings [ substr ] [ "" ] str != str;
 
