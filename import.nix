@@ -103,28 +103,30 @@ let
         effectiveFilter = path:
             (!useDefaultFilter || defaultFilter path)
             && filter path;
-    in {
-        __functor = _: overrides: mkLoader (args // overrides);
 
-        lib = {
-            inherit defaultFilter;
-            inherit hasPrefix hasSuffix contains;
-            inherit walk traverse;
-            raw = { inherit list set; };
+        importlib = {
+            __functor = _: overrides: mkLoader (args // overrides);
+
+            lib = {
+                inherit defaultFilter;
+                inherit hasPrefix hasSuffix contains;
+                inherit walk traverse;
+                raw = { inherit list set; };
+            };
+
+            config = args;
+            filter = effectiveFilter;
+
+            list = dir: list dir effectiveFilter;
+            set = dir: set dir effectiveFilter;
+
+            callList = args: dir:
+                map (m: m args) (list dir effectiveFilter);
+
+            callSet = args: dir:
+                mapAttrs (_: m: m args) (set dir effectiveFilter);
         };
-
-        config = args;
-        filter = effectiveFilter;
-
-        list = dir: list dir effectiveFilter;
-        set = dir: set dir effectiveFilter;
-
-        callList = args: dir:
-            map (m: m args) (list dir effectiveFilter);
-
-        callSet = args: dir:
-            mapAttrs (_: m: m args) (set dir effectiveFilter);
-    } // override;
+    in importlib // override importlib;
 in
     mkLoader {
         filter = _: true;
