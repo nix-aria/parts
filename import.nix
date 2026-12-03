@@ -4,7 +4,6 @@ let
         substring
         replaceStrings
         readDir
-        mapAttrs
         attrNames
         concatMap
         foldl'
@@ -74,10 +73,10 @@ let
             combine = _: builtins.concatLists;
         };
 
-    list = path: filter:
-        map import (walk path filter);
+    list = dir: filter: map import (walk dir filter);
+    callList = args: dir: filter: map (m: m args) (list dir filter);
 
-    set = dir: filter:
+    setWith = load: dir: filter:
         traverse dir (nixFilter filter) {
             directory = path: children: {
                 inherit (path) name;
@@ -86,7 +85,7 @@ let
 
             file = path: {
                 name = substring 0 (stringLength path.name - 4) path.name;
-                value = import path.full;
+                value = load path.full;
             };
 
             combine = dir: foldl' (acc: entry:
@@ -97,11 +96,12 @@ let
             ) { };
         };
 
+    set = setWith import;
+    callSet = args: dir: setWith (path: (import path) args) dir;
+
     # ---------------------------------------- #
 
-    mkLoader = args @ { filter, useDefaultFilter }: let
-        override = args.override or (_: _);
-
+    mkLoader = args @ { filter, useDefaultFilter, override ? (_:_) }: let
         effectiveFilter = path:
             (!useDefaultFilter || defaultFilter path)
             && filter path;
@@ -113,20 +113,18 @@ let
                 inherit defaultFilter;
                 inherit hasPrefix hasSuffix contains;
                 inherit walk traverse;
-                raw = { inherit list set; };
+                inherit setWith;
+                raw = { inherit list callList set callSet; };
             };
 
             config = args;
             filter = effectiveFilter;
 
             list = dir: list dir effectiveFilter;
+            callList = args: dir: callList args dir effectiveFilter;
+
             set = dir: set dir effectiveFilter;
-
-            callList = args: dir:
-                map (m: m args) (list dir effectiveFilter);
-
-            callSet = args: dir:
-                mapAttrs (_: m: m args) (set dir effectiveFilter);
+            callSet = args: dir: callSet args dir effectiveFilter;
         };
     in importlib // override importlib;
 in
