@@ -4,6 +4,7 @@ let
         substring
         replaceStrings
         readDir
+        mapAttrs
         attrNames
         concatMap
         foldl'
@@ -64,8 +65,6 @@ let
         !(hasPrefix "_" path.name)
         && path.name != "default.nix";
 
-    call = args: funcs: map (funcs args) funcs;
-
     # ---------------------------------------- #
 
     walk = dir: filter:
@@ -111,7 +110,6 @@ let
             inherit defaultFilter;
             inherit hasPrefix hasSuffix contains;
             inherit walk traverse;
-            inherit call;
             raw = { inherit list set; };
         };
 
@@ -120,6 +118,12 @@ let
 
         list = dir: list dir effectiveFilter;
         set = dir: set dir effectiveFilter;
+
+        callList = args: dir:
+            map (m: m args) (list dir effectiveFilter);
+
+        callSet = args: dir:
+            mapAttrs (_: m: m args) (set dir effectiveFilter);
     };
 in
     mkLoader {
