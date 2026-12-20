@@ -78,10 +78,10 @@ let
             combine = _: builtins.concatLists;
         };
 
-    list = dir: filter: map import (walk dir filter);
-    callList = args: dir: filter: map (m: m args) (list dir filter);
+    rawList = dir: filter: map import (walk dir filter);
+    rawCallList = args: dir: filter: map (m: m args) (list dir filter);
 
-    setWith = load: dir: filter:
+    rawSetWith = load: dir: filter:
         traverse dir (nixFilter filter) {
             directory = path: children: {
                 inherit (path) name;
@@ -101,8 +101,8 @@ let
             ) { };
         };
 
-    set = setWith import;
-    callSet = args: dir: setWith (path: (import path) args) dir;
+    rawSet = rawSetWith import;
+    rawCallSet = args: dir: rawSetWith (path: (import path) args) dir;
 
     # ---------------------------------------- #
 
@@ -118,18 +118,23 @@ let
                 inherit defaultFilter;
                 inherit hasPrefix hasSuffix contains;
                 inherit walk traverse;
-                inherit setWith;
-                raw = { inherit list callList set callSet; };
+                setWith = rawSetWith;
+                raw = {
+                    list = rawList;
+                    callList = rawCallList;
+                    set = rawSet;
+                    callSet = rawCallSet;
+                };
             };
 
             config = args;
             filter = effectiveFilter;
 
-            list = dir: list dir effectiveFilter;
-            callList = args: dir: callList args dir effectiveFilter;
+            list = dir: rawList dir effectiveFilter;
+            callList = args: dir: rawCallList args dir effectiveFilter;
 
-            set = dir: set dir effectiveFilter;
-            callSet = args: dir: callSet args dir effectiveFilter;
+            set = dir: rawSet dir effectiveFilter;
+            callSet = args: dir: rawCallSet args dir effectiveFilter;
         };
     in importlib // override importlib;
 in
