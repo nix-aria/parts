@@ -79,7 +79,7 @@ let
         };
 
     rawList = dir: filter: map import (walk dir filter);
-    rawCallList = args: dir: filter: map (m: m args) (list dir filter);
+    rawCallList = args: dir: filter: map (m: m args) (rawList dir filter);
 
     rawSetWith = load: dir: filter:
         traverse dir (nixFilter filter) {
