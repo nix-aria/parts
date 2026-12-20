@@ -1,14 +1,17 @@
 { lib, ... }: let
+    raw-option = lib.mkOption {
+        type = lib.types.lazyAttrsOf lib.types.raw;
+        default = { };
+    };
+
     option = lib.mkOption {
         type = lib.types.lazyAttrsOf lib.types.deferredModule;
         default = { };
     };
 in {
     options.flake = {
-        lib = lib.mkOption {
-            type = lib.types.lazyAttrsOf lib.types.raw;
-            default = { };
-        };
+        lib = raw-option;
+        types = raw-option;
 
         nixosModules = option;
         homeModules = option;
